@@ -1,0 +1,22 @@
+{
+  "FolderOrderSettings":[
+    {"name":"controllers","order":2,"path":"folders/controllers.yy",},
+    {"name":"sprites","order":1,"path":"folders/sprites.yy",},
+  ],
+  "ResourceOrderSettings":[
+    {"name":"obj_arena","order":6,"path":"objects/obj_arena/obj_arena.yy",},
+    {"name":"obj_click_zone","order":3,"path":"objects/obj_click_zone/obj_click_zone.yy",},
+    {"name":"obj_controller","order":4,"path":"objects/obj_controller/obj_controller.yy",},
+    {"name":"obj_note","order":1,"path":"objects/obj_note/obj_note.yy",},
+    {"name":"obj_player","order":2,"path":"objects/obj_player/obj_player.yy",},
+    {"name":"obj_shield","order":5,"path":"objects/obj_shield/obj_shield.yy",},
+    {"name":"snd_click","order":4,"path":"sounds/snd_click/snd_click.yy",},
+    {"name":"snd_music","order":3,"path":"sounds/snd_music/snd_music.yy",},
+    {"name":"arena","order":6,"path":"sprites/arena/arena.yy",},
+    {"name":"arrow","order":1,"path":"sprites/arrow/arrow.yy",},
+    {"name":"kris_piano","order":3,"path":"sprites/kris_piano/kris_piano.yy",},
+    {"name":"note","order":2,"path":"sprites/note/note.yy",},
+    {"name":"obj_heart","order":5,"path":"sprites/obj_heart/obj_heart.yy",},
+    {"name":"spear_block","order":4,"path":"sprites/spear_block/spear_block.yy",},
+  ],
+}
