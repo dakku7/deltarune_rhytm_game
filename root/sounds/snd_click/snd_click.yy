@@ -14,8 +14,8 @@
   "exportDir":"",
   "name":"snd_click",
   "parent":{
-    "name":"root",
-    "path":"root.yyp",
+    "name":"music",
+    "path":"folders/music.yy",
   },
   "preload":false,
   "resourceType":"GMSound",

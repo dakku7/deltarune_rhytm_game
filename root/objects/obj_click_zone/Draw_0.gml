@@ -1,1 +1,0 @@
-draw_rectangle(x - size/2, y - size/2, x + size/2, y + size/2, false);

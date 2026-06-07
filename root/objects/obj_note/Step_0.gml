@@ -1,38 +1,47 @@
-if (dir == -1) exit;
-
 if (!initialized) {
     initialized = true;
     
-	image_xscale = 0.5; 
-    image_yscale = 0.5; 
+	image_speed = 0; 
+    image_index = 0;
 	
-
-    var tx = obj_player.x; 
-    var ty = obj_player.y; 
-
-    var arena_left = obj_arena.bbox_left;
-    var arena_right = obj_arena.bbox_right;
-    var arena_top = obj_arena.bbox_top;
-    var arena_bottom = obj_arena.bbox_bottom;
-
-    switch(dir) {
-        case 0: x = arena_left; y = ty; direction = 0; image_angle = 270; break;
-        case 1: x = arena_right; y = ty; direction = 180; image_angle = 90; break;
-        case 2: x = tx; y = arena_top; direction = 270; image_angle = 180; break;
-        case 3: x = tx; y = arena_bottom; direction = 90; image_angle = 0; break;
+    // Масштабируем спрайт ноты под размер дорожек
+    image_xscale = 2.921875;
+    image_yscale = 2.921875;
+    
+    // Если это длинная нота, вычисляем длину луча в пикселях
+    if (dur > 0) {
+        // Формула: (длительность в сек) * 60 кадров * скорость
+        var length_in_pixels = (dur / 1000) * 60 * global.note_speed;
+        tail_y = y - length_in_pixels; // Хвост находится выше головы
+    } else {
+        tail_y = y;
     }
-    speed = 5;
 }
 
-var missed = false;
-if (dir == 0 && x > obj_player.x + 30) missed = true;
-if (dir == 1 && x < obj_player.x - 30) missed = true;
-if (dir == 2 && y > obj_player.y + 30) missed = true;
-if (dir == 3 && y < obj_player.y - 30) missed = true;
+// Логика движения
+if (!is_held) {
+    // Обычное падение вниз
+    y += global.note_speed;
+    tail_y += global.note_speed;
+} else {
+    // Если слайдер зажат — голова стоит на месте зоны удара, а хвост продолжает ехать вниз
+    y = global.hit_y;
+    tail_y += global.note_speed;
+    
+    // Восполняем ХП по чуть-чуть за удержание
+    obj_controller.hp = min(obj_controller.hp + 0.1, obj_controller.max_hp);
+    
+    // Если хвост доехал до зоны удара — слайдер завершен успешно!
+    if (tail_y >= y) {
+        obj_controller.combo += 1;
+        instance_destroy();
+    }
+}
 
-if (missed) {
-    obj_controller.hp -= 10; 
-    obj_controller.combo = 0; 
-    show_debug_message("miss, hp:" + string(obj_controller.hp));
+// Автоматический промах (если улетела ниже кругов на 50 пикселей)
+if (!is_held && y > global.hit_y + 50) {
+    obj_controller.hp -= 10;
+    obj_controller.combo = 0;
+    show_debug_message("ПРОМАХ!");
     instance_destroy();
 }

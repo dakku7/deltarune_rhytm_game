@@ -1,24 +1,28 @@
-draw_set_color(c_white);
-draw_text(20, 20, "HP: " + string(hp));
-draw_text(20, 40, "COMBO: " + string(combo));
-
 if (is_dead) {
-  
-    draw_set_alpha(0.7);
-    draw_set_color(c_black);
-    draw_rectangle(0, 0, display_get_gui_width(), display_get_gui_height(), false);
-    draw_set_alpha(1.0);
-    draw_set_color(c_red);
-    draw_set_halign(fa_center); 
-    draw_set_valign(fa_middle);
-    
-    var gui_w = display_get_gui_width();
-    var gui_h = display_get_gui_height();
-    
-    draw_text_transformed(gui_w/2, gui_h/2, "GAME OVER", 3, 3, 0);
     draw_set_color(c_white);
-    draw_text(gui_w/2, gui_h/2 + 60, "restart - enter");
-    
-    draw_set_halign(fa_left);
-    draw_set_valign(fa_top);
+    draw_text(50, 50, "GAME OVER (Нажми ENTER)");
+    exit;
 }
+
+var bar_x = 35; 
+var bar_y = 50; 
+var draw_hp = clamp(hp, 0, max_hp);
+
+
+var offset_x = 10; 
+var offset_y = 20; 
+
+var fill_max_width = sprite_get_width(hp_bar_main); 
+var current_width = (draw_hp / max_hp) * fill_max_width; 
+
+draw_sprite_part(
+    hp_bar_main, 0,       
+    0, 0,                 
+    current_width,        
+    sprite_get_height(hp_bar_main), 
+    bar_x + offset_x,     
+    bar_y + offset_y      
+);
+
+draw_sprite(hp_bar_1, 0, bar_x, bar_y);
+
