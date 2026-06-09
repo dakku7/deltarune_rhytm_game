@@ -1,5 +1,19 @@
-if (mouse_x != last_mouse_x || mouse_y != last_mouse_y) using_mouse = true;
 
+if (mouse_x != last_mouse_x || mouse_y != last_mouse_y) using_mouse = true;
+// ВОЗВРАТ НА ESCAPE
+if (keyboard_check_pressed(vk_escape)) {
+    
+    if (previous_room == noone) {
+        // Если предшественника нет — закрываем игру
+        game_end();
+    } else {
+        // Если предшественник есть — делаем плавный переход к нему
+        if (!instance_exists(obj_transition)) {
+            var transition = instance_create_depth(0, 0, -9999, obj_transition);
+            transition.target_room = previous_room; 
+        }
+    }
+}
 if (keyboard_check_pressed(vk_up) || keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("W")) || keyboard_check_pressed(ord("S"))) {
     using_mouse = false;
     if (menu_index == -1) menu_index = 0; 
@@ -46,9 +60,18 @@ if (menu_index != -1) {
             }
         }
         
-        // Переходим в комнату, которая записана в этой кнопке!
+        // ПЛАВНЫЙ ПЕРЕХОД в комнату, которая записана в этой кнопке!
         if (selected_btn != noone && selected_btn.target_room != noone) {
-            room_goto(selected_btn.target_room);
+            
+            // Проверяем, что мы уже не начали переход (защита от двойного клика)
+            if (!instance_exists(obj_transition)) {
+                
+                // Спавним объект перехода
+                var transition = instance_create_depth(0, 0, -9999, obj_transition);
+                
+                // Передаем ему комнату из нашей кнопки
+                transition.target_room = selected_btn.target_room; 
+            }
         }
     }
 }

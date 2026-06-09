@@ -1,38 +1,38 @@
-if (!initialized) {
-    initialized = true;
-    image_speed = 0; 
-    image_index = 0;
+// ==========================================
+// ЛОГИКА ДВИЖЕНИЯ НОТЫ (ОБЪЕКТ: obj_note, СОБЫТИЕ: Step)
+// ==========================================
+
+if (!is_held) {
+    // ОБЫЧНОЕ ПАДЕНИЕ: ЛЕТИМ ВНИЗ
+    y += global.note_speed;
     
-    image_xscale = 2.921875;
-    image_yscale = 2.921875;
-    
+    // Если это длинная нота (слайдер), держим хвост выше головы
     if (dur > 0) {
-        var length_in_pixels = (dur / 1000) * 60 * global.note_speed;
-        tail_y = y - length_in_pixels; 
+        var distance = global.hit_y - (-100);
+        var slider_height = (dur / global.offset) * distance;
+        tail_y = y - slider_height; 
     } else {
         tail_y = y;
     }
-}
-
-if (!is_held) {
-    y += global.note_speed;
-    tail_y += global.note_speed;
 } else {
-    y = global.hit_y;
-    tail_y += global.note_speed;
+    // СЛАЙДЕР ЗАЖАТ ИГРОКОМ
+    y = global.hit_y; // Голова намертво прилипает к кнопке
+    tail_y += global.note_speed; // Хвост продолжает ехать вниз
     
-    obj_controller.hp = min(obj_controller.hp + 0.1, obj_controller.max_hp);
-    
-    if (tail_y >= y) {
+    // Если хвост полностью доехал до кнопки — слайдер успешно пройден!
+    if (tail_y >= global.hit_y) {
+        obj_controller.hp = min(obj_controller.hp + 5, obj_controller.max_hp);
         obj_controller.combo += 1;
         instance_destroy();
     }
 }
 
-// Автоматический промах
-if (!is_held && y > global.hit_y + 50) {
+// ==========================================
+// ШТРАФ ЗА ПОЛНЫЙ ПРОПУСК НОТЫ ИЛИ СЛАЙДЕРА
+// ==========================================
+if (tail_y > room_height + 150) { 
+    // Теперь штраф прилетает за ЛЮБУЮ пропущенную ноту (ведь мы проверяем tail_y)
     obj_controller.hp -= 10;
     obj_controller.combo = 0;
-    show_debug_message("ПРОМАХ!");
     instance_destroy();
 }
