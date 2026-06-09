@@ -1,16 +1,14 @@
-// 1. Проверяем, чем управляет игрок
-if (mouse_x != last_mouse_x || mouse_y != last_mouse_y) {
-    using_mouse = true;
-}
+if (mouse_x != last_mouse_x || mouse_y != last_mouse_y) using_mouse = true;
+
 if (keyboard_check_pressed(vk_up) || keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("W")) || keyboard_check_pressed(ord("S"))) {
     using_mouse = false;
-    if (menu_index == -1) menu_index = 0; // Возвращаем сердце на Start при нажатии
+    if (menu_index == -1) menu_index = 0; 
 }
 
 last_mouse_x = mouse_x;
 last_mouse_y = mouse_y;
 
-// 2. ЛОГИКА МЫШКИ
+// 1. ЛОГИКА МЫШКИ
 if (using_mouse) {
     var is_hovering = false;
     with (obj_button) {
@@ -19,14 +17,10 @@ if (using_mouse) {
             is_hovering = true;
         }
     }
-    
-    // Если мышка ушла с кнопок в пустоту - прячем сердце
-    if (!is_hovering) {
-        menu_index = -1;
-    }
+    if (!is_hovering) menu_index = -1;
 }
 
-// 3. ЛОГИКА КЛАВИАТУРЫ
+// 2. ЛОГИКА КЛАВИАТУРЫ
 if (!using_mouse) {
     if (keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W"))) {
         menu_index -= 1;
@@ -35,23 +29,26 @@ if (!using_mouse) {
         menu_index += 1;
     }
     
-    // Зацикливание меню (от 0 до 1)
-    if (menu_index < 0) menu_index = 1;
-    if (menu_index > 1) menu_index = 0;
+    // Умное зацикливание (работает и для 2 кнопок, и для 10)
+    if (menu_index < 0) menu_index = button_count - 1;
+    if (menu_index >= button_count) menu_index = 0;
 }
 
-// 4. ВЫБОР И ВЫХОД
-// Кликать можно ТОЛЬКО если сердце активно (мы навели на кнопку)
+// 3. ВЫБОР И ПЕРЕХОД ПО КОМНАТАМ
 if (menu_index != -1) {
     if (keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space) || mouse_check_button_pressed(mb_left)) {
-        if (menu_index == 0) {
-            room_goto(Room1);
-        } else if (menu_index == 1) {
-            show_debug_message("Настройки");
+        
+        // Ищем, какая кнопка сейчас выбрана
+        var selected_btn = noone;
+        with (obj_button) {
+            if (my_index == obj_menu.menu_index) {
+                selected_btn = id;
+            }
+        }
+        
+        // Переходим в комнату, которая записана в этой кнопке!
+        if (selected_btn != noone && selected_btn.target_room != noone) {
+            room_goto(selected_btn.target_room);
         }
     }
-}
-
-if (keyboard_check_pressed(vk_escape)) {
-    game_end();
 }
